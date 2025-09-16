@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
+    // path aliases
+    "baseUrl": "src",
+    "paths": {
+      "@/*": ["*"]
+    },
+
+    // output settings (if you plan to build)
+    "outDir": "dist",
+    "declaration": true
+  },
+  "include": ["src"]
+}
