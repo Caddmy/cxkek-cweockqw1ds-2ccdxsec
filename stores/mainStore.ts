@@ -12,6 +12,15 @@ export const useMainStore = defineStore("main", {
     clarity_project_id: "t8x3fk2679",
   }),
   actions: {
+    async fetch(model:string, query:string = '') {
+      const rows = await api.getData(model + query, path)
+      this.rows[model] = rows.data
+
+      if (rows.meta) {
+        this.pagination[model] = _.omit(rows, ['data']);
+      }
+      return Promise.resolve(rows)
+    },
     async apiPost(model_name: string, params) {
       const { data } = Web().post(model_name, params);
       return data;
