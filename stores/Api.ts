@@ -7,3 +7,7 @@ export default () => {
 export const Web = () => {
   return ApiService.getWebClient();
 };
+
+export const baseURL = () => {
+  return ApiService.baseURL();
+};

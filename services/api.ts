@@ -3,12 +3,20 @@ import axios, { AxiosInstance } from "axios";
 export class ApiService {
   private static host: string = import.meta.env.VITE_API_BASE_URL || "";
   private static apiPath: string = "";
-  private static webPath: string = "";
+  private static webPath: string | null = "";
   private static api: AxiosInstance | null = null;
   private static webClient: AxiosInstance | null = null;
 
-  private static buildBaseURL(path: string): string {
-    return `${this.host}/${path}/`;
+  private static buildBaseURL(path: string | null): string {
+    return [this.host, path].join("/");
+  }
+
+  public static apiBaseURL(): string {
+    return `${this.host}/${this.apiPath}/`;
+  }
+
+  public static baseURL(): string {
+    return [this.host, this.webPath].join("/");
   }
 
   /**
@@ -43,7 +51,7 @@ export class ApiService {
     });
   }
 
-  static setWebClient(path: string): void {
+  static setWebClient(path: string | null): void {
     this.webPath = path;
     this.webClient = axios.create({
       baseURL: this.buildBaseURL(this.webPath),
