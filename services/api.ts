@@ -1,4 +1,7 @@
-import axios, { AxiosInstance } from "axios";
+import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
+
+type Interceptor<T = any> = (value: T) => T | Promise<T>;
+type ErrorInterceptor = (error: any) => any;
 
 export class ApiService {
   private static host: string = import.meta.env.VITE_API_BASE_URL || "";
@@ -8,7 +11,7 @@ export class ApiService {
   private static webClient: AxiosInstance | null = null;
 
   private static buildBaseURL(path: string | null): string {
-    return [this.host, path].join("/");
+    return [this.host, path].filter(Boolean).join("/");
   }
 
   public static apiBaseURL(): string {
@@ -16,12 +19,10 @@ export class ApiService {
   }
 
   public static baseURL(): string {
-    return [this.host, this.webPath].join("/");
+    return [this.host, this.webPath].filter(Boolean).join("/");
   }
 
-  /**
-   * Set or update the API host
-   */
+  /** Update API host */
   static setHost(host: string): ApiService {
     this.host = host;
     return this;
@@ -38,9 +39,16 @@ export class ApiService {
   }
 
   /**
-   * Set or update the API path dynamically
+   * Initialize API client with optional interceptors
    */
-  static setApiClient(path: string, token: string): void {
+  static setApiClient(
+    path: string,
+    token: string,
+    interceptors?: {
+      request?: [Interceptor<AxiosRequestConfig>, ErrorInterceptor?][];
+      response?: [Interceptor<AxiosResponse>, ErrorInterceptor?][];
+    }
+  ): void {
     this.apiPath = path;
     this.api = axios.create({
       baseURL: this.buildBaseURL(this.apiPath),
@@ -49,18 +57,51 @@ export class ApiService {
         withDefaults: true,
       },
     });
+
+    if (interceptors?.request) {
+      interceptors.request.forEach(([onFulfilled, onRejected]) => {
+        this.api!.interceptors.request.use(onFulfilled, onRejected);
+      });
+    }
+
+    if (interceptors?.response) {
+      interceptors.response.forEach(([onFulfilled, onRejected]) => {
+        this.api!.interceptors.response.use(onFulfilled, onRejected);
+      });
+    }
   }
 
-  static setWebClient(path: string | null): void {
+  /**
+   * Initialize Web client with optional interceptors
+   */
+  static setWebClient(
+    path: string | null,
+    interceptors?: {
+      request?: [Interceptor<AxiosRequestConfig>, ErrorInterceptor?][];
+      response?: [Interceptor<AxiosResponse>, ErrorInterceptor?][];
+    }
+  ): void {
     this.webPath = path;
     this.webClient = axios.create({
       baseURL: this.buildBaseURL(this.webPath),
     });
+
+    if (interceptors?.request) {
+      interceptors.request.forEach(([onFulfilled, onRejected]) => {
+        this.webClient!.interceptors.request.use(onFulfilled, onRejected);
+      });
+    }
+
+    if (interceptors?.response) {
+      interceptors.response.forEach(([onFulfilled, onRejected]) => {
+        this.webClient!.interceptors.response.use(onFulfilled, onRejected);
+      });
+    }
   }
 
   static getApiClient(): AxiosInstance {
     if (!this.api) {
-      throw new Error("API client not initialized. Call setApiPath() first.");
+      throw new Error("API client not initialized. Call setApiClient() first.");
     }
     return this.api;
   }

@@ -1,7 +1,7 @@
 {
-  "name": "pipopawa-store",
+  "name": "mansa-admin-store",
   "version": "1.0.0",
-  "description": "Reusable Pinia store for Pipopawa",
+  "description": "Reusable Pinia store for Mansa ",
   "main": "index.js",
   "type": "module",
   "keywords": [
@@ -9,13 +9,18 @@
     "vue",
     "store"
   ],
-  "author": "Your Name",
+  "author": "Twenatwine Wycliffe",
   "license": "MIT",
   "dependencies": {
     "axios": "^1.12.2",
+    "date-fns": "^4.1.0",
     "lodash": "^4.17.21",
     "pinia": "^3.0.3",
     "pinia-plugin-persistedstate": "^4.5.0",
-    "vue": "^3.5.21"
+    "vue": "^3.5.22",
+    "vue-i18n": "^11.1.12"
+  },
+  "peerDependencies": {
+    "notiwind": "^2.1.0"
   }
 }
